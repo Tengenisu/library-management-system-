@@ -25,6 +25,7 @@ class BookStructureSerializer(serializers.ModelSerializer):
     def get_available_copies(self , obj):
         return BookCopy.objects.filter(
          book_instance = obj,
+         status = 'Available To issue'
     ).count()
 # ════════════════════════════════════════════════════════════════════════════════
 
@@ -155,6 +156,9 @@ class AdminSearchSerializer(serializers.Serializer):
 # ════════════════════════════════ Serializers for tracking  ════════════════════════════════════════════════
 class BookHistoryFilterSerializer(serializers.Serializer):
     book_structure_id = serializers.IntegerField(
+        required=False,
+    )
+    offset = serializers.IntegerField(
         required=False,
     )
 

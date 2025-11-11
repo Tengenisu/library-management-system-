@@ -21,11 +21,11 @@ class BookStructure(models.Model):
     price = models.FloatField() #store the price of the book
     publication_date = models.DateField(auto_now=False, auto_now_add=False)#store the publication date of the book
     subject = models.TextField(help_text='summary of the book')#store the subject of the book
-    genre = models.CharField(max_length=120 , help_text='genre of the book')#store the genre of the book
-    edition = models.DecimalField(decimal_places=5, max_digits=15)#store the edition of the book
-    publisher = models.CharField(max_length=120)#store the punlisher of the book
-    created_at = models.DateTimeField(auto_now_add=True) #store the date this book was created at
-    updated_at = models.DateTimeField(auto_now=True)#store date this book was update at
+    genre = models.CharField(max_length=120 , help_text='genre of the book')#
+    edition = models.DecimalField(decimal_places=5, max_digits=15)#
+    publisher = models.CharField(max_length=120)#
+    created_at = models.DateTimeField(auto_now_add=True) #
+    updated_at = models.DateTimeField(auto_now=True)#
 
     def __str__(self):
         '''

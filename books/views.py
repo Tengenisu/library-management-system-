@@ -558,9 +558,16 @@ def admin_issue_book_search(request):
     method='get',
     manual_parameters=[
         openapi.Parameter(
-        'book_id',
+        'book_structure_id',
         openapi.IN_QUERY,
         description='Book ID',
+        type=openapi.TYPE_INTEGER,
+        required=False,
+        ),
+        openapi.Parameter(
+        'offset',
+        openapi.IN_QUERY,
+        description='offset',
         type=openapi.TYPE_INTEGER,
         required=False,
         ),
@@ -595,18 +602,32 @@ def track_book_history(request):
     """
 
     try:
-        book_id_serialized = BookHistoryFilterSerializer(data=request.query_params)
-        if not book_id_serialized.is_valid():
-            return Response(book_id_serialized.errors, status=400)
-
-        book_structure_id = book_id_serialized.validated_data.get('book_structure_id')
+        serializer = BookHistoryFilterSerializer(data=request.query_params)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=400)
+        print(serializer.validated_data)
+        print(request.query_params)
+        print(serializer.is_valid())
+        book_structure_id = serializer.validated_data.get('book_structure_id')
+        offset_number = serializer.validated_data.get('offset' , 0)
+        print(book_structure_id, offset_number)
         paginator = PageNumberPagination()
         paginator.page_size = 10
+        #limit = paginator.page_size
 
-        if book_structure_id:
-            querry_set = IssueBook.objects.filter(book__book_instance__id=book_structure_id)
+        if book_structure_id and offset_number:
+            offset=(offset_number)*paginator.page_size
+            querry_set = IssueBook.objects.filter(book__book_instance__id=book_structure_id).order_by('id')[offset:]
+        elif book_structure_id:
+            querry_set = IssueBook.objects.filter(book__book_instance__id=book_structure_id).order_by('id')
+        elif offset_number is not None: 
+            offset=(offset_number)*paginator.page_size
+            if offset > IssueBook.objects.count():
+               return Response({'message': 'Offset is greater than the total number of books issued'}, status=400)
+            else:
+                querry_set = IssueBook.objects.all().order_by('id')[offset:]
         else:
-            querry_set = IssueBook.objects.all()
+            querry_set = IssueBook.objects.all().order_by('id')
 
         paginator_querry_set=paginator.paginate_queryset(querry_set, request)
         serializer = BookHistorySerializer(paginator_querry_set, many=True)
